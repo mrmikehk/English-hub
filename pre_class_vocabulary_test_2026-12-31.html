@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Class Vocabulary Test</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-teal-50/40 to-sky-50 min-h-screen text-slate-800 font-sans antialiased flex flex-col">
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- Header / Branding -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100/80 text-teal-800 text-xs font-semibold tracking-wide uppercase mb-3">
+        <span>Adaptive Sports &amp; Stories</span>
+        <span>•</span>
+        <span>37 Words</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Pre-Class Vocabulary Check</h1>
+      <p class="text-slate-600 text-sm sm:text-base mt-1">Take your time, do your best, and collect any tricky words to review together in class.</p>
+    </header>
+
+    <!-- Card Wrapper -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden transition-all">
+
+      <!-- ==================== START SCREEN ==================== -->
+      <section id="start-screen" class="p-6 sm:p-10">
+        <div class="max-w-lg mx-auto space-y-6">
+          <!-- Student Name Input -->
+          <div>
+            <label for="student-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Your Name <span class="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <input
+              id="student-name"
+              type="text"
+              placeholder="e.g., Maya"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+            />
+          </div>
+
+          <!-- Quiz Mode Selection -->
+          <div>
+            <p class="block text-sm font-medium text-slate-700 mb-2">Choose Quiz Mode</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Quiz mode">
+              <button
+                type="button"
+                data-mode="mixed"
+                class="mode-btn px-4 py-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-sm font-semibold transition text-center focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                Mixed
+                <span class="block text-xs font-normal text-teal-700 mt-0.5">Balanced blend</span>
+              </button>
+              <button
+                type="button"
+                data-mode="definitions"
+                class="mode-btn px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-sm font-semibold transition text-center focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                Definitions
+                <span class="block text-xs font-normal text-slate-500 mt-0.5">Match meaning</span>
+              </button>
+              <button
+                type="button"
+                data-mode="context"
+                class="mode-btn px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-sm font-semibold transition text-center focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                Fill-in-the-Blank
+                <span class="block text-xs font-normal text-slate-500 mt-0.5">Use in a sentence</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Friendly Tip Box -->
+          <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-sky-900 leading-relaxed">
+              You'll get instant, gentle feedback after every question. At the end, you can copy a clean list of any missed words to share with your teacher.
+            </p>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            id="start-btn"
+            type="button"
+            class="w-full py-3.5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-base shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+          >
+            Start Test (37 Words)
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== QUIZ SCREEN ==================== -->
+      <section id="quiz-screen" class="hidden">
+        <!-- Progress Bar Header -->
+        <div class="bg-slate-50/80 border-b border-slate-200/80 px-5 sm:px-8 py-4">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-600 mb-2">
+            <span id="question-counter">Question 1 of 37</span>
+            <div class="flex items-center gap-3">
+              <span id="mode-badge" class="px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700 text-xs font-medium">Definition</span>
+              <span id="score-counter" class="text-teal-700 font-semibold">Score: 0</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Question Content -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div>
+            <p id="prompt-label" class="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">Choose the best match</p>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold text-slate-900 leading-snug"></h2>
+          </div>
+
+          <!-- Options Grid -->
+          <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-box" class="hidden rounded-2xl p-4 border transition-all">
+            <div class="flex items-start gap-3">
+              <div id="feedback-icon" class="shrink-0 mt-0.5"></div>
+              <div class="space-y-1">
+                <p id="feedback-title" class="font-semibold text-sm sm:text-base"></p>
+                <p id="feedback-detail" class="text-sm leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Footer -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <button
+              id="skip-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition focus:outline-none focus:ring-2 focus:ring-slate-300"
+            >
+              Skip for now
+            </button>
+            <button
+              id="next-btn"
+              type="button"
+              class="hidden px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+            >
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RESULTS SCREEN ==================== -->
+      <section id="results-screen" class="hidden p-6 sm:p-10 space-y-8">
+        <!-- Score Summary -->
+        <div class="text-center space-y-3">
+          <div id="result-badge" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-teal-100 text-teal-700 text-2xl font-bold mx-auto">
+            🎉
+          </div>
+          <h2 id="result-heading" class="text-2xl sm:text-3xl font-bold text-slate-900">Great effort!</h2>
+          <p id="result-subtitle" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto"></p>
+
+          <div class="inline-flex items-baseline gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-6 py-3 mt-2">
+            <span id="final-score" class="text-3xl font-bold text-teal-700">0</span>
+            <span id="final-total" class="text-lg font-medium text-slate-500">/ 37</span>
+            <span id="final-percent" class="ml-2 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-sm font-semibold">0%</span>
+          </div>
+        </div>
+
+        <!-- Copy-Paste Missed Words Box (Crucial Feature) -->
+        <div id="missed-copy-section" class="hidden rounded-2xl border-2 border-sky-200 bg-sky-50/70 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-semibold text-slate-900">Words to Review Together</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Copy this list and paste it into your chat or notes for class.</p>
+            </div>
+            <!-- Format Toggle -->
+            <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 self-start sm:self-auto" role="group" aria-label="List format">
+              <button
+                type="button"
+                id="format-lines-btn"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition"
+              >
+                One per line
+              </button>
+              <button
+                type="button"
+                id="format-comma-btn"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+              >
+                Comma-separated
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="missed-words-textarea"
+            readonly
+            rows="5"
+            class="w-full p-4 rounded-xl border border-sky-200 bg-white font-mono text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="copy-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy Missed Words</span>
+            </button>
+            <span id="copy-confirmation" class="hidden text-sm font-semibold text-teal-700 bg-teal-100 px-3 py-1.5 rounded-full">
+              Copied!
+            </span>
+          </div>
+        </div>
+
+        <!-- Perfect Score Banner -->
+        <div id="perfect-banner" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-2">
+          <p class="text-lg font-semibold text-emerald-900">Outstanding job! You got every single word right!</p>
+          <p class="text-sm text-emerald-700">You are completely ready for class.</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            id="practice-missed-btn"
+            type="button"
+            class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500"
+          >
+            Practice Missed Words Only
+          </button>
+          <button
+            id="retake-btn"
+            type="button"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400"
+          >
+            Retake Full Quiz
+          </button>
+        </div>
+
+        <!-- Detailed Breakdown of Missed Words -->
+        <div id="breakdown-section" class="hidden space-y-4 pt-4 border-t border-slate-200">
+          <h3 class="text-lg font-semibold text-slate-900">Missed Words Breakdown</h3>
+          <div id="breakdown-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 mt-6">
+      Pre-Class Vocabulary Check • Adaptive Sports, Health &amp; Storytelling
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * Complete vocabulary bank for all 37 target words.
+     * Each entry has:
+     * - word: display spelling
+     * - definition: clear, student-friendly definition
+     * - sentence: fill-in-the-blank context sentence using "_____"
+     */
+    const VOCABULARY = [
+      {
+        word: "addition",
+        definition: "Something extra added to a group or total, or the phrase 'in addition' meaning 'also.'",
+        sentence: "In _____ to training in the pool, she also lifts weights twice a week."
+      },
+      {
+        word: "affects",
+        definition: "Causes a change in someone or something.",
+        sentence: "Getting enough sleep positively _____ how well an athlete performs on race day."
+      },
+      {
+        word: "astronomy",
+        definition: "The scientific study of stars, planets, and outer space.",
+        sentence: "After practice, he loves looking through his telescope to study _____."
+      },
+      {
+        word: "athletes",
+        definition: "People who are trained in and compete in sports or physical exercise.",
+        sentence: "Thousands of talented _____ traveled from around the globe to compete in the games."
+      },
+      {
+        word: "becoming",
+        definition: "Beginning to be or developing into something new.",
+        sentence: "She dreamed of _____ a champion swimmer ever since she was a child."
+      },
+      {
+        word: "began",
+        definition: "Started doing something (past tense of 'begin').",
+        sentence: "His sports career _____ when a local coach invited him to try wheelchair basketball."
+      },
+      {
+        word: "blog",
+        definition: "A regularly updated website or online journal where someone shares stories or ideas.",
+        sentence: "She wrote a weekly _____ to share updates about her training and recovery."
+      },
+      {
+        word: "competitively",
+        definition: "In a way that involves trying hard to win against others in a contest or sport.",
+        sentence: "After years of playing just for fun, he started racing _____ in national events."
+      },
+      {
+        word: "continues",
+        definition: "Keeps happening or keeps doing something without stopping.",
+        sentence: "Even after winning a gold medal, she _____ to inspire young people everywhere."
+      },
+      {
+        word: "cord",
+        definition: "A thick bundle of nerve fibers inside the spine, or a strong string-like cable.",
+        sentence: "The spinal _____ carries important messages between the brain and the rest of the body."
+      },
+      {
+        word: "countries",
+        definition: "Nations with their own governments and borders.",
+        sentence: "Competitors from over 160 _____ gathered for the opening ceremony."
+      },
+      {
+        word: "cycling",
+        definition: "The sport or activity of riding a bicycle or handcycle.",
+        sentence: "Para _____ is an exciting race where athletes ride specialized bikes or handcycles."
+      },
+      {
+        word: "diagnosed",
+        definition: "Officially identified as having a specific illness or medical condition by a doctor.",
+        sentence: "At age nineteen, she was _____ with a rare nerve condition after visiting the hospital."
+      },
+      {
+        word: "diagnosis",
+        definition: "A doctor's official identification of an illness or medical condition.",
+        sentence: "Receiving a clear _____ finally helped him understand what was causing his symptoms."
+      },
+      {
+        word: "disabilities",
+        definition: "Physical or mental conditions that limit a person's movements, senses, or activities.",
+        sentence: "Adaptive sports create fair opportunities for athletes with different _____ to compete."
+      },
+      {
+        word: "experienced",
+        definition: "Went through, felt, or lived through something.",
+        sentence: "Before calling the doctor, he _____ sudden dizziness and blurry vision."
+      },
+      {
+        word: "interrupted",
+        definition: "Stopped or broke the flow of something while it was happening.",
+        sentence: "A sudden injury _____ her training schedule for several months."
+      },
+      {
+        word: "lifelong",
+        definition: "Lasting for the whole length of a person's life.",
+        sentence: "Running and mentoring young teammates became her _____ passion."
+      },
+      {
+        word: "numbness",
+        definition: "A lack of physical feeling or sensation in part of the body.",
+        sentence: "She noticed strange _____ and tingling in her fingers when she woke up."
+      },
+      {
+        word: "paralympian",
+        definition: "A single athlete who competes in the Paralympic Games.",
+        sentence: "Winning a bronze medal made him a proud _____ representing his nation."
+      },
+      {
+        word: "paralympic",
+        definition: "Relating to the international sports competition for athletes with disabilities (adjective).",
+        sentence: "Every _____ event is designed to highlight skill, strength, and determination."
+      },
+      {
+        word: "paralympics",
+        definition: "The major international multi-sport event for athletes with disabilities held after the Olympics.",
+        sentence: "Millions of fans watched the _____ on television to cheer for their favorite teams."
+      },
+      {
+        word: "recovered",
+        definition: "Returned to a normal, healthy, or strong state after an illness or injury.",
+        sentence: "With physical therapy and patience, he slowly _____ his strength after the surgery."
+      },
+      {
+        word: "reserved",
+        definition: "Quiet and shy about showing feelings, OR set aside for a particular person or purpose.",
+        sentence: "She used to be quite _____, but speaking to reporters made her more outgoing."
+      },
+      {
+        word: "revealing",
+        definition: "Making previously hidden or unknown information clear and known.",
+        sentence: "In a _____ interview, the runner talked openly about her hardest days."
+      },
+      {
+        word: "rights",
+        definition: "Moral or legal freedoms and protections that every person should have.",
+        sentence: "The organization works hard to protect the _____ and equal access of people with disabilities."
+      },
+      {
+        word: "rio",
+        definition: "Short for Rio de Janeiro, the Brazilian city that hosted the 2016 Paralympic Games.",
+        sentence: "She won her first international medal at the 2016 Games in _____."
+      },
+      {
+        word: "rushed",
+        definition: "Moved or was taken somewhere very quickly because of urgency.",
+        sentence: "When he collapsed during practice, the medical team _____ him to the hospital."
+      },
+      {
+        word: "sclerosis",
+        definition: "A medical condition involving hardening of tissue, such as multiple sclerosis (MS), which affects the nervous system.",
+        sentence: "Multiple _____ can affect balance, energy, and how nerves send signals."
+      },
+      {
+        word: "shared",
+        definition: "Told others about something, or divided and used something together.",
+        sentence: "In her speech, she _____ the story of how sports helped rebuild her confidence."
+      },
+      {
+        word: "snowboard",
+        definition: "A board used to glide down snow-covered slopes, or the winter sport of riding it.",
+        sentence: "Para _____ athletes race down icy mountain courses at impressive speeds."
+      },
+      {
+        word: "spinal",
+        definition: "Relating to the backbone (spine) or the nerves inside it.",
+        sentence: "A _____ injury can change how signals travel from the brain to the legs."
+      },
+      {
+        word: "sprinting",
+        definition: "Running or racing at top speed over a short distance.",
+        sentence: "Her favorite track event is _____, where explosive speed wins the 100-meter dash."
+      },
+      {
+        word: "stroke",
+        definition: "A serious medical emergency when blood flow to part of the brain is blocked or interrupted.",
+        sentence: "Quick medical help is vital when someone shows signs of a _____."
+      },
+      {
+        word: "symptoms",
+        definition: "Physical or mental signs that indicate a disease or medical condition.",
+        sentence: "Fatigue, dizziness, and blurred vision are common _____ doctors check for."
+      },
+      {
+        word: "wearing",
+        definition: "Having clothing, gear, or an accessory on one's body.",
+        sentence: "He crossed the finish line _____ his team jersey and a huge smile."
+      },
+      {
+        word: "wheelchair",
+        definition: "A chair fitted with wheels used by people who have difficulty walking or cannot walk.",
+        sentence: "Her lightweight racing _____ is built for fast turns and high speed on the track."
+      }
+    ];
+
+    // State
+    let selectedMode = "mixed"; // "mixed" | "definitions" | "context"
+    let studentName = "";
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+    let missedItems = []; // { word, questionType, prompt, userAnswer, correctAnswer, definition }
+    let copyFormat = "lines"; // "lines" | "comma"
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const studentNameInput = document.getElementById("student-name");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const startBtn = document.getElementById("start-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const modeBadge = document.getElementById("mode-badge");
+    const scoreCounter = document.getElementById("score-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const promptLabel = document.getElementById("prompt-label");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDetail = document.getElementById("feedback-detail");
+
+    const skipBtn = document.getElementById("skip-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    const resultBadge = document.getElementById("result-badge");
+    const resultHeading = document.getElementById("result-heading");
+    const resultSubtitle = document.getElementById("result-subtitle");
+    const finalScore = document.getElementById("final-score");
+    const finalTotal = document.getElementById("final-total");
+    const finalPercent = document.getElementById("final-percent");
+
+    const missedCopySection = document.getElementById("missed-copy-section");
+    const formatLinesBtn = document.getElementById("format-lines-btn");
+    const formatCommaBtn = document.getElementById("format-comma-btn");
+    const missedWordsTextarea = document.getElementById("missed-words-textarea");
+    const copyBtn = document.getElementById("copy-btn");
+    const copyConfirmation = document.getElementById("copy-confirmation");
+    const perfectBanner = document.getElementById("perfect-banner");
+
+    const practiceMissedBtn = document.getElementById("practice-missed-btn");
+    const retakeBtn = document.getElementById("retake-btn");
+    const breakdownSection = document.getElementById("breakdown-section");
+    const breakdownList = document.getElementById("breakdown-list");
+
+    // Utility: Fisher-Yates shuffle
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Mode Selection
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMode = btn.dataset.mode;
+        modeButtons.forEach((b) => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? "mode-btn px-4 py-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-sm font-semibold transition text-center focus:outline-none focus:ring-2 focus:ring-teal-500"
+            : "mode-btn px-4 py-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-sm font-semibold transition text-center focus:outline-none focus:ring-2 focus:ring-teal-500";
+        });
+      });
+    });
+
+    // Build quiz questions from a list of vocab entries
+    function buildQuestions(entries) {
+      const shuffledEntries = shuffle(entries);
+      return shuffledEntries.map((entry, idx) => {
+        let qType = selectedMode;
+        if (selectedMode === "mixed") {
+          qType = idx % 2 === 0 ? "definitions" : "context";
+        }
+
+        // Pick 3 distinct distractors from the full vocabulary list
+        const otherWords = VOCABULARY.filter((v) => v.word !== entry.word);
+        const distractors = shuffle(otherWords).slice(0, 3);
+        const options = shuffle([entry, ...distractors]).map((item) => ({
+          word: item.word,
+          isCorrect: item.word === entry.word,
+        }));
+
+        return {
+          word: entry.word,
+          definition: entry.definition,
+          sentence: entry.sentence,
+          type: qType,
+          options,
+        };
+      });
+    }
+
+    // Start Quiz
+    function startQuiz(entries = VOCABULARY) {
+      studentName = studentNameInput.value.trim();
+      quizQuestions = buildQuestions(entries);
+      currentIndex = 0;
+      score = 0;
+      missedItems = [];
+      copyConfirmation.classList.add("hidden");
+
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    startBtn.addEventListener("click", () => startQuiz(VOCABULARY));
+    retakeBtn.addEventListener("click", () => startQuiz(VOCABULARY));
+
+    practiceMissedBtn.addEventListener("click", () => {
+      const missedWordsSet = new Set(missedItems.map((m) => m.word));
+      const subset = VOCABULARY.filter((v) => missedWordsSet.has(v.word));
+      if (subset.length > 0) {
+        startQuiz(subset);
+      }
+    });
+
+    // Render current question
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = quizQuestions[currentIndex];
+      const total = quizQuestions.length;
+
+      questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
+      scoreCounter.textContent = `Score: ${score}`;
+      progressBar.style.width = `${(currentIndex / total) * 100}%`;
+
+      if (q.type === "definitions") {
+        modeBadge.textContent = "Definition";
+        promptLabel.textContent = "Which word matches this definition?";
+        questionText.textContent = q.definition;
+      } else {
+        modeBadge.textContent = "Fill-in-the-Blank";
+        promptLabel.textContent = "Choose the best word to complete the sentence:";
+        questionText.textContent = q.sentence;
+      }
+
+      // Reset feedback and navigation buttons
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      skipBtn.classList.remove("hidden");
+
+      // Render 4 options
+      optionsContainer.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "option-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-slate-800 font-medium text-base transition flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-teal-500";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+          <span class="capitalize">${opt.word}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(opt, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    // Handle option selection
+    function handleAnswer(selectedOpt, selectedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = quizQuestions[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      skipBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = currentIndex + 1 === quizQuestions.length ? "View Results →" : "Next Question →";
+
+      if (selectedOpt.isCorrect) {
+        score++;
+        scoreCounter.textContent = `Score: ${score}`;
+        selectedBtn.className =
+          "option-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold text-base flex items-center gap-3";
+        showFeedback(true, q);
+      } else {
+        selectedBtn.className =
+          "option-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-medium text-base flex items-center gap-3";
+
+        // Highlight the correct option gently
+        allBtns.forEach((b, idx) => {
+          if (q.options[idx].isCorrect) {
+            b.className =
+              "option-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold text-base flex items-center gap-3";
+          }
+        });
+
+        missedItems.push({
+          word: q.word,
+          userAnswer: selectedOpt.word,
+          correctAnswer: q.word,
+          definition: q.definition,
+          sentence: q.sentence,
+          type: q.type,
+        });
+        showFeedback(false, q);
+      }
+
+      progressBar.style.width = `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
+    }
+
+    // Handle Skip
+    skipBtn.addEventListener("click", () => {
+      if (answeredCurrent) return;
+      const q = quizQuestions[currentIndex];
+      missedItems.push({
+        word: q.word,
+        userAnswer: "(skipped)",
+        correctAnswer: q.word,
+        definition: q.definition,
+        sentence: q.sentence,
+        type: q.type,
+      });
+      advanceQuestion();
+    });
+
+    nextBtn.addEventListener("click", advanceQuestion);
+
+    function advanceQuestion() {
+      currentIndex++;
+      if (currentIndex < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showFeedback(isCorrect, q) {
+      feedbackBox.classList.remove("hidden");
+      if (isCorrect) {
+        feedbackBox.className = "rounded-2xl p-4 border border-emerald-200 bg-emerald-50/80 text-emerald-900";
+        feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+        feedbackTitle.textContent = "Nice job! That's correct.";
+        feedbackDetail.innerHTML = `<strong class="capitalize">${q.word}</strong>: ${q.definition}`;
+      } else {
+        feedbackBox.className = "rounded-2xl p-4 border border-amber-200 bg-amber-50/80 text-amber-950";
+        feedbackIcon.innerHTML = `<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        feedbackTitle.textContent = `Good try! The answer is "${q.word}".`;
+        feedbackDetail.innerHTML = `<strong class="capitalize">${q.word}</strong>: ${q.definition}`;
+      }
+    }
+
+    // Update missed words textarea based on selected format
+    function updateMissedWordsText() {
+      const wordsOnly = missedItems.map((item) => item.word);
+      missedWordsTextarea.value = copyFormat === "lines" ? wordsOnly.join("\n") : wordsOnly.join(", ");
+    }
+
+    formatLinesBtn.addEventListener("click", () => {
+      copyFormat = "lines";
+      formatLinesBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition";
+      formatCommaBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      updateMissedWordsText();
+    });
+
+    formatCommaBtn.addEventListener("click", () => {
+      copyFormat = "comma";
+      formatCommaBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition";
+      formatLinesBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      updateMissedWordsText();
+    });
+
+    // Copy to clipboard with fallback textarea selection method
+    copyBtn.addEventListener("click", () => {
+      const text = missedWordsTextarea.value;
+      const showCopied = () => {
+        copyConfirmation.classList.remove("hidden");
+        setTimeout(() => copyConfirmation.classList.add("hidden"), 2500);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+      } else {
+        fallbackCopy(text, showCopied);
+      }
+    });
+
+    function fallbackCopy(text, onSuccess) {
+      missedWordsTextarea.focus();
+      missedWordsTextarea.select();
+      missedWordsTextarea.setSelectionRange(0, text.length);
+      try {
+        document.execCommand("copy");
+        onSuccess();
+      } catch (err) {
+        // Text remains selected so user can press Ctrl+C / Cmd+C manually
+      }
+    }
+
+    // Show Results Screen
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      const total = quizQuestions.length;
+      const percent = Math.round((score / total) * 100);
+      const namePrefix = studentName ? `${studentName}, ` : "";
+
+      finalScore.textContent = score;
+      finalTotal.textContent = `/ ${total}`;
+      finalPercent.textContent = `${percent}%`;
+
+      if (percent === 100) {
+        resultBadge.textContent = "🏆";
+        resultHeading.textContent = `${namePrefix}perfect score!`;
+        resultSubtitle.textContent = "You mastered every single word on the list.";
+      } else if (percent >= 80) {
+        resultBadge.textContent = "🌟";
+        resultHeading.textContent = `${namePrefix}awesome work!`;
+        resultSubtitle.textContent = "You know most of these words well. Let's review the few you missed together.";
+      } else if (percent >= 50) {
+        resultBadge.textContent = "👍";
+        resultHeading.textContent = `${namePrefix}solid start!`;
+        resultSubtitle.textContent = "This is a great warm-up. Copy the list below so we can go over those words in class.";
+      } else {
+        resultBadge.textContent = "💪";
+        resultHeading.textContent = `${namePrefix}thanks for trying!`;
+        resultSubtitle.textContent = "Pre-class checks help us know what to focus on. Copy your list below and we'll learn them together.";
+      }
+
+      if (missedItems.length === 0) {
+        missedCopySection.classList.add("hidden");
+        breakdownSection.classList.add("hidden");
+        practiceMissedBtn.classList.add("hidden");
+        perfectBanner.classList.remove("hidden");
+      } else {
+        perfectBanner.classList.add("hidden");
+        missedCopySection.classList.remove("hidden");
+        breakdownSection.classList.remove("hidden");
+        practiceMissedBtn.classList.remove("hidden");
+
+        updateMissedWordsText();
+
+        breakdownList.innerHTML = "";
+        missedItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5";
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-base font-bold text-slate-900 capitalize">${item.word}</span>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                Your answer: <span class="capitalize">${item.userAnswer}</span>
+              </span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">${item.definition}</p>
+          `;
+          breakdownList.appendChild(card);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
