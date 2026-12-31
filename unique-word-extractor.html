@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unique Word Extractor</title>
+  <!-- Load PDF.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    h1 { margin-bottom: 0.25rem; }
+    .subtitle { color: #6b7280; margin-top: 0; }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      border-bottom: 1px solid #d1d5db;
+    }
+    .tab-btn {
+      padding: 0.6rem 1.1rem;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      background: transparent;
+      color: #4b5563;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1f2937;
+      font-weight: 600;
+      border-color: #d1d5db;
+      margin-bottom: -1px;
+    }
+    .panel { display: none; margin: 1.25rem 0; }
+    .panel.active { display: block; }
+    .drop-zone {
+      border: 2px dashed #9ca3af;
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+    }
+    .drop-zone.dragover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .paste-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    button, select {
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button.primary {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    button:disabled, select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #status {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 0.75rem;
+    }
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+    #pasteInput { height: 200px; }
+    #output { height: 340px; }
+  </style>
+</head>
+<body>
+
+  <h1>Unique Word Extractor</h1>
+  <p class="subtitle">Upload a PDF or paste text directly to extract unique words in your browser. Nothing leaves your device.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="pdfPanel">Upload PDF</button>
+    <button class="tab-btn" data-tab="textPanel">Paste Text</button>
+  </div>
+
+  <!-- PDF Upload Panel -->
+  <div id="pdfPanel" class="panel active">
+    <div id="dropZone" class="drop-zone">
+      <p><strong>Click to choose a PDF</strong> or drag and drop it here</p>
+      <input type="file" id="fileInput" accept="application/pdf" hidden />
+    </div>
+  </div>
+
+  <!-- Paste Text Panel -->
+  <div id="textPanel" class="panel">
+    <textarea id="pasteInput" placeholder="Paste any text here..."></textarea>
+    <div class="paste-actions">
+      <button id="extractTextBtn" class="primary">Extract Unique Words</button>
+      <button id="clearTextBtn">Clear</button>
+    </div>
+  </div>
+
+  <div id="status">Waiting for a PDF file or pasted text...</div>
+
+  <div class="controls">
+    <label for="skipCount">Skip common words:</label>
+    <select id="skipCount" disabled>
+      <option value="0">None</option>
+      <option value="500">Top 500</option>
+      <option value="1000" selected>Top 1,000</option>
+      <option value="2000">Top 2,000</option>
+    </select>
+
+    <label for="sortMode">Sort:</label>
+    <select id="sortMode" disabled>
+      <option value="alpha">Alphabetical (A–Z)</option>
+      <option value="freq">Most frequent first</option>
+      <option value="length">Word length (shortest first)</option>
+    </select>
+
+    <label><input type="checkbox" id="showCounts" /> Show counts</label>
+    <button id="copyBtn" class="primary" disabled>Copy List</button>
+    <button id="downloadBtn" disabled>Download .txt</button>
+  </div>
+
+  <textarea id="output" placeholder="Unique words will appear here..." readonly></textarea>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const pasteInput = document.getElementById('pasteInput');
+    const extractTextBtn = document.getElementById('extractTextBtn');
+    const clearTextBtn = document.getElementById('clearTextBtn');
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+    const skipCountEl = document.getElementById('skipCount');
+    const sortMode = document.getElementById('sortMode');
+    const showCounts = document.getElementById('showCounts');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let wordCounts = new Map();
+    let commonWordsList = [];
+
+    // Tab switching
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        panels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Load the cleaned wordlist.txt from the same folder
+    fetch('wordlist.txt')
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((text) => {
+        commonWordsList = text
+          .split(/\r?\n/)
+          .map((w) => w.trim().toLowerCase())
+          .filter(Boolean);
+        skipCountEl.disabled = commonWordsList.length === 0;
+      })
+      .catch(() => {
+        console.warn('Could not load wordlist.txt');
+      });
+
+    // PDF upload events
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    // Paste text events
+    extractTextBtn.addEventListener('click', () => {
+      const rawText = pasteInput.value;
+      if (!rawText.trim()) {
+        statusEl.textContent = 'Please paste some text first.';
+        return;
+      }
+      wordCounts.clear();
+      const totalWords = countWordsFromText(rawText);
+      finishExtraction(totalWords, 'pasted text');
+    });
+
+    clearTextBtn.addEventListener('click', () => {
+      pasteInput.value = '';
+      wordCounts.clear();
+      outputEl.value = '';
+      sortMode.disabled = true;
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      statusEl.textContent = 'Waiting for a PDF file or pasted text...';
+    });
+
+    // Shared controls
+    skipCountEl.addEventListener('change', renderWords);
+    sortMode.addEventListener('change', renderWords);
+    showCounts.addEventListener('change', renderWords);
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(outputEl.value);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => (copyBtn.textContent = original), 1500);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([outputEl.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'unique-words.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function countWordsFromText(text) {
+      const matches = text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+      for (const word of matches) {
+        wordCounts.set(word, (wordCounts.get(word) || 0) + 1);
+      }
+      return matches.length;
+    }
+
+    function finishExtraction(totalWords, sourceLabel) {
+      statusEl.textContent =
+        `Done! Found ${wordCounts.size.toLocaleString()} unique words (${totalWords.toLocaleString()} total words from ${sourceLabel}).`;
+      const hasWords = wordCounts.size > 0;
+      sortMode.disabled = !hasWords;
+      copyBtn.disabled = !hasWords;
+      downloadBtn.disabled = !hasWords;
+      renderWords();
+    }
+
+    async function handleFile(file) {
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        statusEl.textContent = 'Please select a valid PDF file.';
+        return;
+      }
+
+      statusEl.textContent = `Reading "${file.name}"...`;
+      wordCounts.clear();
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let totalWords = 0;
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          statusEl.textContent = `Processing page ${pageNum} of ${pdf.numPages}...`;
+          const page = await pdf.getPage(pageNum);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map((item) => item.str).join(' ');
+          totalWords += countWordsFromText(pageText);
+        }
+
+        finishExtraction(totalWords, `${pdf.numPages} PDF page(s)`);
+      } catch (err) {
+        statusEl.textContent = `Error reading PDF: ${err.message}`;
+      }
+    }
+
+    function renderWords() {
+      const skipAmount = parseInt(skipCountEl.value, 10) || 0;
+      const skipSet = new Set(commonWordsList.slice(0, skipAmount));
+
+      const entries = Array.from(wordCounts.entries()).filter(
+        ([word]) => !skipSet.has(word)
+      );
+      const mode = sortMode.value;
+
+      if (mode === 'alpha') {
+        entries.sort((a, b) => a[0].localeCompare(b[0]));
+      } else if (mode === 'freq') {
+        entries.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      } else if (mode === 'length') {
+        entries.sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]));
+      }
+
+      const includeCounts = showCounts.checked;
+      outputEl.value = entries
+        .map(([word, count]) => (includeCounts ? `${word} (${count})` : word))
+        .join('\n');
+    }
+  </script>
+</body>
+</html>
